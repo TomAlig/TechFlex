@@ -250,7 +250,10 @@ class MainActivity : ComponentActivity() {
                                 onCerrarSesion = {
                                     viewModel.cerrarSesion {
                                         navController.navigate("login") {
-                                            popUpTo("perfil") { inclusive = true }
+                                            popUpTo(0) {
+                                                inclusive = true
+                                            }
+                                            launchSingleTop = true
                                         }
                                     }
                                 },
