@@ -1,5 +1,10 @@
 package com.duoc.agroapp.ui.screens
 
+import com.duoc.agroapp.ui.components.TopBarConVolver
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -38,37 +43,15 @@ fun OfertasScreen(
             .fillMaxSize()
             .statusBarsPadding()
             .padding(
-                start = 16.dp,
-                end = 16.dp,
+                start = 12.dp,
+                end = 12.dp,
                 top = 8.dp,
                 bottom = 16.dp
             )
     ) {
 
-        // Fila superior con el logo a la izquierda y el usuario a la derecha
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Image(
-                painter = painterResource(id = com.duoc.agroapp.R.drawable.logo_tecmundo_connect),
-                contentDescription = "Logo Tecmundo",
-                modifier = Modifier.height(50.dp),
-                contentScale = ContentScale.Fit
-            )
-
-            Image(
-                painter = painterResource(id = R.drawable.placeholder_user),
-                contentDescription = "Perfil de usuario",
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape),
-                contentScale = ContentScale.Crop
-            )
-        }
+        TopBarConVolver(titulo = "Ofertas", onVolver = onVolver)
+        Spacer(Modifier.height(8.dp))
 
         when {
             estado.cargando -> {
@@ -77,7 +60,9 @@ fun OfertasScreen(
             estado.ofertas.isEmpty() -> {
                 Text(
                     "Aún no hay ofertas para esta solicitud.",
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 8.dp)
                 )
             }
             else -> {

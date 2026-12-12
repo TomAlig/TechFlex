@@ -1,5 +1,11 @@
 package com.duoc.agroapp.ui.components
 
+import com.duoc.agroapp.ui.theme.AzulClaro
+import com.duoc.agroapp.ui.theme.AzulOscuro
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Arrangement
+import com.duoc.agroapp.ui.theme.AzulTechFlex
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -20,14 +26,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.duoc.agroapp.model.SolicitudCercana
-import com.duoc.agroapp.ui.screens.AzulTechFlex
 
-private val GrisTarjeta = Color(0xFFF1F4F8)
-private val GrisEtiqueta = Color(0xFFE3E7EE)
-private val AzulClaro = Color(0xFFE6EDFF)
 private val NaranjaObstaculo = Color(0xFFE07A00)
 
-//Tarjeta de una solicitud cercana: número, producto, distancia, superficie, aplicación y obstáculos.
+//Tarjeta de una solicitud cercana: producto, superficie, distancia, aplicación y obstáculos.
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun SolicitudCercanaCard(
     numero: Int,
@@ -46,54 +49,33 @@ fun SolicitudCercanaCard(
     Card(
         onClick = onVerDetalle,   //toda la tarjeta abre el detalle
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
-        colors = CardDefaults.cardColors(containerColor = GrisTarjeta)
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            //Fila 1: número, producto y distancia
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            //Fila 1: producto + superficie y distancia
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier.size(26.dp).clip(CircleShape).background(AzulTechFlex),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("$numero", color = Color.White, fontWeight = FontWeight.Bold)
-                }
-                Spacer(Modifier.width(8.dp))
                 Text(
-                    text = solicitud.tipoProducto,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    modifier = Modifier.weight(1f)   //ocupa el espacio libre y empuja la distancia a la derecha
+                    text = "${solicitud.tipoProducto} · $superficieTexto ha",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f)
                 )
                 if (mostrarDistancia) {
-                    Etiqueta(
-                        "A ${solicitud.distanciaKm} km",
-                        fondo = AzulClaro,
-                        colorTexto = AzulTechFlex
-                    )
+                    Etiqueta("A ${solicitud.distanciaKm} km", fondo = AzulClaro, colorTexto = AzulOscuro)
                 }
             }
-            Spacer(Modifier.height(6.dp))
-
-            //Fila 2: superficie y aplicación, alineadas con el nombre del producto
-            Row(
-                modifier = Modifier.padding(start = 34.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Etiqueta("$superficieTexto ha", fondo = GrisEtiqueta)
-                Etiqueta("Aplicación ${solicitud.aplicacion.lowercase()}", fondo = GrisEtiqueta)
-            }
-            Spacer(Modifier.height(8.dp))
-
-            //Fila 3: íconos de obstáculos y "Ver detalle"
+            //Fila 2: aplicación y obstáculos (íconos)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
+                Text(
+                    "Aplicación ${solicitud.aplicacion.lowercase()}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     solicitud.obstaculos.forEach { IconoObstaculo(it) }
                 }
-                Text("Ver detalle ›", color = AzulTechFlex, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             }
         }
     }
@@ -105,12 +87,11 @@ private fun Etiqueta(texto: String, fondo: Color, colorTexto: Color = Color(0xFF
     Text(
         text = texto,
         color = colorTexto,
-        fontSize = 12.sp,
-        fontWeight = FontWeight.SemiBold,
+        style = MaterialTheme.typography.labelSmall,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
             .background(fondo)
-            .padding(horizontal = 10.dp, vertical = 3.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp)
     )
 }
 

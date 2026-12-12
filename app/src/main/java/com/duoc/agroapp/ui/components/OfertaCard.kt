@@ -1,5 +1,11 @@
 package com.duoc.agroapp.ui.components
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.height
+import com.duoc.agroapp.ui.theme.AzulClaro
+import com.duoc.agroapp.ui.theme.FinalizadaFondo
+import com.duoc.agroapp.ui.theme.AzulTechFlex
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
@@ -29,13 +35,12 @@ import com.duoc.agroapp.model.OFERTA_ACEPTADA
 import com.duoc.agroapp.model.OFERTA_PENDIENTE
 import com.duoc.agroapp.model.OFERTA_RECHAZADA
 import com.duoc.agroapp.model.OfertaConPrestador
-import com.duoc.agroapp.ui.screens.AzulTechFlex
 import java.text.NumberFormat
 import java.util.Locale
 
 private val VerdeAceptada = Color(0xFF1B6B3A)
 
-//Tarjeta de una oferta: datos del prestador, detalle desplegable y botones Aceptar / Contactar.
+//Tarjeta de una oferta: prestador, precio y los botones Aceptar / Contactar.
 @Composable
 fun OfertaCard(
     oferta: OfertaConPrestador,
@@ -48,58 +53,43 @@ fun OfertaCard(
     val datos = oferta.oferta
     val aceptada = datos.estado == OFERTA_ACEPTADA
 
-    //Estado solo visual: si el detalle está desplegado.
-    var detalleVisible by remember { mutableStateOf(false) }
-
     //Al aceptarse la oferta, el fondo cambia a verde con una transición suave.
     val colorFondo by animateColorAsState(
-        targetValue = if (aceptada) Color(0xFFD9F2E0) else MaterialTheme.colorScheme.surfaceVariant,
+        targetValue = if (aceptada) FinalizadaFondo else MaterialTheme.colorScheme.surface,
         label = "colorOferta"
     )
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = colorFondo)
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = colorFondo),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
-        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 FotoPrestador()
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
+                    Text(oferta.nombrePrestador, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        oferta.nombrePrestador,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
+                        "$ ${formatoPesos(datos.precioPorHa)} por ha",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = AzulTechFlex
                     )
+                    //El total ya no está escondido tras un "Detalle": se ve de una vez.
                     Text(
-                        "Precio por ha: $ ${formatoPesos(datos.precioPorHa)}",
-                        style = MaterialTheme.typography.bodyMedium
+                        "Total estimado: $ ${formatoPesos(datos.precioTotal)} + IVA",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    Row(
-                        modifier = Modifier.clickable { detalleVisible = !detalleVisible },
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("Detalle", style = MaterialTheme.typography.bodyMedium)
-                        Icon(
-                            imageVector = if (detalleVisible) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
-                            contentDescription = if (detalleVisible) "Ocultar detalle" else "Ver detalle"
-                        )
-                    }
                 }
                 IconButton(onClick = onFavorito) {
                     Icon(
                         imageVector = if (esFavorita) Icons.Filled.Star else Icons.Filled.StarBorder,
-                        contentDescription = if (esFavorita) "Quitar de favoritos" else "Marcar como favorito"
+                        contentDescription = if (esFavorita) "Quitar de favoritos" else "Marcar como favorito",
+                        tint = if (esFavorita) AzulTechFlex else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-            }
-
-            //Animación: el detalle se despliega y se oculta con una transición suave.
-            AnimatedVisibility(visible = detalleVisible) {
-                Text(
-                    "Total estimado: $ ${formatoPesos(datos.precioTotal)} + IVA",
-                    style = MaterialTheme.typography.bodySmall
-                )
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -107,9 +97,9 @@ fun OfertaCard(
                     onClick = onAceptar,
                     //Solo se puede aceptar una oferta que sigue pendiente.
                     enabled = datos.estado == OFERTA_PENDIENTE,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).height(48.dp),
+                    shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = AzulTechFlex,
                         disabledContainerColor = if (aceptada) VerdeAceptada else AzulTechFlex.copy(alpha = 0.4f),
                         disabledContentColor = Color.White
                     )
@@ -122,10 +112,10 @@ fun OfertaCard(
                         }
                     )
                 }
-                Button(
+                OutlinedButton(
                     onClick = onContactar,
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(containerColor = AzulTechFlex)
+                    modifier = Modifier.weight(1f).height(48.dp),
+                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Text("Contactar")
                 }
@@ -139,10 +129,9 @@ fun OfertaCard(
 private fun FotoPrestador() {
     Box(
         modifier = Modifier
-            .size(56.dp)
+            .size(48.dp)
             .clip(CircleShape)
-            .background(Color.White)
-            .border(2.dp, AzulTechFlex, CircleShape),
+            .background(AzulClaro),
         contentAlignment = Alignment.Center
     ) {
         Icon(Icons.Filled.Person, contentDescription = "Foto del prestador", tint = AzulTechFlex)

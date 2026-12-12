@@ -1,5 +1,6 @@
 package com.duoc.agroapp.ui.components
 
+import com.duoc.agroapp.ui.theme.AzulTechFlex
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -17,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.duoc.agroapp.ui.screens.AzulTechFlex
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 

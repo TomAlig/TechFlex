@@ -1,5 +1,33 @@
 package com.duoc.agroapp.ui.screens
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedTextField
+import com.duoc.agroapp.ui.components.SeccionFormulario
+import com.duoc.agroapp.ui.components.TopBarConVolver
+import com.duoc.agroapp.ui.theme.AzulClaro
+import com.duoc.agroapp.ui.theme.AzulOscuro
+import androidx.compose.material3.MaterialTheme
+import com.duoc.agroapp.ui.theme.AzulTechFlex
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -26,10 +54,7 @@ import com.duoc.agroapp.model.DetalleOfertaEstadoUI
 import com.duoc.agroapp.ui.components.IconoObstaculo
 import com.duoc.agroapp.viewmodel.DetalleOfertaViewModel
 
-//Colores del mockup del Detalle.
-private val GrisResumen = Color(0xFFDDE3EA)
 private val CremaObstaculo = Color(0xFFFFF1DC)
-private val AzulAgua = Color(0xFFE6EDFF)
 
 //Vista del prestador: muestra una solicitud completa y permite enviarle una oferta.
 @Composable
@@ -45,40 +70,32 @@ fun DetalleOfertaScreen(
         viewModel.cargar(solicitudId)
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp)
-    ) {
-        //Encabezado: flecha para volver y título
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onVolver) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
-            }
-            Text("Detalle de solicitud", fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        }
-        Spacer(Modifier.height(12.dp))
+    Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
+        TopBarConVolver(titulo = "Detalle de solicitud", onVolver = onVolver)
 
         val solicitud = estado.solicitud
         when {
-            estado.cargando -> CircularProgressIndicator(
-                color = AzulTechFlex,
-                modifier = Modifier.align(Alignment.CenterHorizontally)
+            estado.cargando -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+            solicitud == null -> Text(
+                "No se encontró la solicitud.",
+                modifier = Modifier.padding(20.dp),
+                style = MaterialTheme.typography.bodyMedium
             )
-            solicitud == null -> Text("No se encontró la solicitud.")
-            else -> ContenidoDetalle(estado, solicitud, viewModel)
+            else -> ContenidoDetalle(estado, solicitud, viewModel, Modifier.weight(1f))
         }
     }
 }
 
-//Todo lo que se muestra cuando la solicitud ya cargó.
+//Todo lo que se muestra cuando la solicitud ya cargó: resumen, terreno y oferta, cada uno en su tarjeta.
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ContenidoDetalle(
     estado: DetalleOfertaEstadoUI,
     solicitud: SolicitudEntity,
-    viewModel: DetalleOfertaViewModel
+    viewModel: DetalleOfertaViewModel,
+    modifier: Modifier = Modifier
 ) {
     //Si la superficie es entera (10.0) se muestra "10".
     val superficie = if (solicitud.superficieHa % 1.0 == 0.0) {
@@ -89,136 +106,130 @@ private fun ContenidoDetalle(
     //"Antenas,Cables" -> ["Antenas", "Cables"], igual que en Solicitudes cerca.
     val obstaculos = solicitud.obstaculos.split(",").map { it.trim() }.filter { it.isNotEmpty() }
 
-    Column {
-        //Tarjeta resumen: datos principales a la izquierda y estado a la derecha
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .background(GrisResumen)
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
+    Column(
+        modifier = modifier
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        //Resumen: producto y superficie como título, aplicación debajo y estado a la derecha.
+        Card(
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text("Producto: ${solicitud.tipoProducto}")
-                Text("Superficie: $superficie ha")
-                Text("Aplicación: ${solicitud.aplicacion}")
-            }
-            Text(
-                text = solicitud.estado,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                modifier = Modifier
-                    .background(Color.White, RoundedCornerShape(50))
-                    .border(1.dp, Color.Black, RoundedCornerShape(50))
-                    .padding(horizontal = 10.dp, vertical = 2.dp)
-            )
-        }
-
-        Titulo("Más información")
-        Row(
-            modifier = Modifier
-                .clip(RoundedCornerShape(50))
-                .background(AzulAgua)
-                .padding(horizontal = 10.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(Icons.Filled.WaterDrop, contentDescription = null, tint = AzulTechFlex, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(4.dp))
-            Text(if (solicitud.tieneAgua) "Con agua disponible" else "Sin agua disponible", fontSize = 13.sp)
-        }
-
-        Titulo("Obstáculos (${obstaculos.size} reportados)")
-        if (obstaculos.isEmpty()) {
-            Text("Sin obstáculos reportados", fontSize = 13.sp)
-        }
-        //Una fila por obstáculo, con el mismo ícono naranjo de Solicitudes cerca
-        obstaculos.forEach { obstaculo ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 3.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(CremaObstaculo)
-                    .padding(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconoObstaculo(obstaculo)
-                Spacer(Modifier.width(8.dp))
-                Text(obstaculo, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-            }
-        }
-
-        Titulo("Comentarios adicionales")
-        Text(solicitud.comentarios.ifBlank { "Sin comentarios" })
-
-        Spacer(Modifier.height(20.dp))
-
-        if (estado.ofertaEnviada) {
-            //Si ya ofertó, en vez del formulario se muestra un aviso.
-            Text(
-                "¡Oferta enviada! El productor la verá en sus ofertas.",
-                color = AzulTechFlex,
-                fontWeight = FontWeight.Bold
-            )
-        } else {
-            val errorPrecio = estado.errorPrecio
-            OutlinedTextField(
-                value = estado.precioTexto,
-                onValueChange = { viewModel.onPrecioChange(it) },
-                label = { Text("Ingresar precio por ha") },
-                prefix = { Text("$ ") },
-                singleLine = true,
-                isError = errorPrecio != null,
-                supportingText = if (errorPrecio != null) { { Text(errorPrecio) } } else null,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),   //teclado numérico
-                modifier = Modifier.fillMaxWidth(),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = AzulTechFlex,
-                    focusedLabelColor = AzulTechFlex,
-                    cursorColor = AzulTechFlex
+            Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("${solicitud.tipoProducto} · $superficie ha", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Aplicación ${solicitud.aplicacion.lowercase()}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Text(
+                    text = solicitud.estado,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = AzulOscuro,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(AzulClaro)
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
                 )
-            )
+            }
+        }
 
-            //El total se recalcula solo mientras el prestador escribe (ver precioTotal en el estado).
-            val total = estado.precioTotal
-            Text(
-                text = if (total != null) {
-                    "El precio total de la aplicación será de " + formatearPesos(total) + " + IVA"
-                } else {
-                    "Ingresa un precio para ver el total de la aplicación"
-                },
-                fontSize = 12.sp,
-                color = Color.Gray
-            )
-            Spacer(Modifier.height(16.dp))
+        SeccionFormulario("Terreno") {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.WaterDrop, contentDescription = null, tint = AzulTechFlex, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    if (solicitud.tieneAgua) "Con agua disponible" else "Sin agua disponible",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
 
-            if (estado.enviando) {
-                CircularProgressIndicator(color = AzulTechFlex, modifier = Modifier.align(Alignment.CenterHorizontally))
+            Text("Obstáculos", style = MaterialTheme.typography.labelLarge)
+            if (obstaculos.isEmpty()) {
+                Text("Sin obstáculos reportados", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
-                Button(
-                    onClick = { viewModel.onOfertarClick() },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = AzulTechFlex)
-                ) {
-                    Text("¡Ofertar!", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                //Todos en una sola zona de etiquetas, en vez de una fila por obstáculo.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    obstaculos.forEach { obstaculo ->
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(CremaObstaculo)
+                                .padding(start = 6.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            IconoObstaculo(obstaculo)
+                            Spacer(Modifier.width(6.dp))
+                            Text(obstaculo, style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
                 }
             }
 
-            //Ej: "Ya enviaste una oferta para esta solicitud"
-            estado.errorGeneral?.let {
-                Spacer(Modifier.height(8.dp))
-                Text(it, color = Color.Red)
+            Text("Comentarios", style = MaterialTheme.typography.labelLarge)
+            Text(solicitud.comentarios.ifBlank { "Sin comentarios" }, style = MaterialTheme.typography.bodyMedium)
+        }
+
+        SeccionFormulario("Tu oferta") {
+            if (estado.ofertaEnviada) {
+                //Si ya ofertó, en vez del formulario se muestra un aviso.
+                Text(
+                    "¡Oferta enviada! El productor la verá en sus ofertas.",
+                    color = AzulOscuro,
+                    style = MaterialTheme.typography.labelLarge
+                )
+            } else {
+                val errorPrecio = estado.errorPrecio
+                OutlinedTextField(
+                    value = estado.precioTexto,
+                    onValueChange = { viewModel.onPrecioChange(it) },
+                    label = { Text("Precio por ha") },
+                    prefix = { Text("$ ") },
+                    singleLine = true,
+                    isError = errorPrecio != null,
+                    supportingText = if (errorPrecio != null) { { Text(errorPrecio) } } else null,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),   //teclado numérico
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                //El total se recalcula solo mientras el prestador escribe (ver precioTotal en el estado).
+                val total = estado.precioTotal
+                Text(
+                    text = if (total != null) {
+                        "Total de la aplicación: " + formatearPesos(total) + " + IVA"
+                    } else {
+                        "Ingresa un precio para ver el total"
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                if (estado.enviando) {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+                } else {
+                    Button(
+                        onClick = { viewModel.onOfertarClick() },
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Enviar oferta", style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+
+                //Ej: "Ya enviaste una oferta para esta solicitud"
+                estado.errorGeneral?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                }
             }
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(8.dp))
     }
-}
-
-//Título de cada sección, con el mismo estilo en todas.
-@Composable
-private fun Titulo(texto: String) {
-    Text(texto, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
 }
 
 //1000 -> "$ 1.000" (formato chileno con punto de miles).

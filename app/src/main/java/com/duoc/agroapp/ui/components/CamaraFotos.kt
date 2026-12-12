@@ -1,5 +1,6 @@
 package com.duoc.agroapp.ui.components
 
+import com.duoc.agroapp.ui.theme.AzulTechFlex
 import android.Manifest
 import android.graphics.Bitmap
 import android.net.Uri
@@ -18,7 +19,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
-import com.duoc.agroapp.ui.screens.AzulTechFlex
 import java.io.File
 
 //Toma una foto con la cámara y la muestra. Avisa con la ruta (uri) de la foto tomada.
