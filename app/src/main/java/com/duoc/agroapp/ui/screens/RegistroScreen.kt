@@ -1,5 +1,30 @@
 package com.duoc.agroapp.ui.screens
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.Text
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedTextField
+import com.duoc.agroapp.ui.components.Selector
+import com.duoc.agroapp.ui.components.TopBarConVolver
+import com.duoc.agroapp.ui.theme.AzulOscuro
+import androidx.compose.material3.MaterialTheme
+import com.duoc.agroapp.ui.theme.AzulTechFlex
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -31,9 +56,11 @@ import com.duoc.agroapp.viewmodel.RegistroViewModel
 @Composable
 fun RegistroScreen(
     viewModel: RegistroViewModel,
-    onRegistroExitoso: () -> Unit      //la navegación decide a dónde ir (ej: volver al login)
+    onRegistroExitoso: () -> Unit,     //la navegación decide a dónde ir (ej: volver al login)
+    onVolver: () -> Unit = {}
 ) {
     val estado = viewModel.estadoUI
+    var verContrasena by remember { mutableStateOf(false) }
 
     //Cuando el registro termina bien, se navega y se limpia el formulario.
     //LaunchedEffect solo se ejecuta cuando cambia registroExitoso, no en cada redibujo.
@@ -44,94 +71,110 @@ fun RegistroScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .verticalScroll(rememberScrollState())   //permite bajar si el teclado tapa los campos
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Image(
-            painter = painterResource(id = R.drawable.logo_tecmundo_connect),
-            contentDescription = "Logo Tecmundo Connect",
-            modifier = Modifier.size(140.dp),
-            contentScale = ContentScale.Fit
-        )
+    //Un toque menos: el tipo de usuario más común ya viene elegido.
+    LaunchedEffect(Unit) {
+        if (estado.tipoUsuario.isNullOrBlank()) viewModel.onTipoUsuarioChange(TIPO_PRODUCTOR)
+    }
 
-        CampoRegistro("Rut", estado.rut, viewModel::onRutChange, estado.errorRut)
-        CampoRegistro("Nombre", estado.nombre, viewModel::onNombreChange, estado.errorNombre)
-        CampoRegistro(
-            "Correo", estado.correo, viewModel::onCorreoChange, estado.errorCorreo,
-            tipoTeclado = KeyboardType.Email
-        )
-        CampoRegistro(
-            "Contraseña", estado.contrasena, viewModel::onContrasenaChange, estado.errorContrasena,
-            tipoTeclado = KeyboardType.Password, esContrasena = true
-        )
+    Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
+        TopBarConVolver(titulo = "", onVolver = onVolver)
 
-        //Mockup: "se despliega para repetir". Aparece cuando el usuario empieza a escribir la contraseña.
-        AnimatedVisibility(visible = estado.contrasena.isNotEmpty()) {
-            CampoRegistro(
-                "Repetir contraseña", estado.repetirContrasena, viewModel::onRepetirContrasenaChange, estado.errorRepetir,
-                tipoTeclado = KeyboardType.Password, esContrasena = true
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())   //permite bajar si el teclado tapa los campos
+                .padding(horizontal = 24.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Crea tu cuenta", style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    "Solo toma un minuto.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            //Tipo de usuario arriba: define para qué se usa la cuenta.
+            Text("Soy…", style = MaterialTheme.typography.labelLarge)
+            Selector(
+                opciones = listOf(TIPO_PRODUCTOR, TIPO_PRESTADOR),
+                seleccionada = estado.tipoUsuario ?: "",
+                onSeleccion = { viewModel.onTipoUsuarioChange(it) }
             )
-        }
-
-        CampoRegistro(
-            "Teléfono", estado.telefono, viewModel::onTelefonoChange, estado.errorTelefono,
-            tipoTeclado = KeyboardType.Phone
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-
-        //Fila inferior del mockup: suscripción a la izquierda, tipo de usuario a la derecha
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text("Suscribirse a novedades", fontSize = 13.sp)
-                OpcionRadio("Sí", estado.suscritoNovedades == true) { viewModel.onSuscritoChange(true) }
-                OpcionRadio("No", estado.suscritoNovedades == false) { viewModel.onSuscritoChange(false) }
+            estado.errorTipoUsuario?.let {
+                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
             }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                BotonTipoUsuario(TIPO_PRESTADOR, estado.tipoUsuario == TIPO_PRESTADOR) {
-                    viewModel.onTipoUsuarioChange(TIPO_PRESTADOR)
+
+            CampoRegistro("Nombre", estado.nombre, viewModel::onNombreChange, estado.errorNombre)
+            CampoRegistro("RUT", estado.rut, viewModel::onRutChange, estado.errorRut, placeholder = "12.345.678-9")
+            CampoRegistro(
+                "Correo electrónico", estado.correo, viewModel::onCorreoChange, estado.errorCorreo,
+                tipoTeclado = KeyboardType.Email
+            )
+            CampoRegistro(
+                "Teléfono", estado.telefono, viewModel::onTelefonoChange, estado.errorTelefono,
+                tipoTeclado = KeyboardType.Phone, placeholder = "+56 9 1234 5678"
+            )
+            //Una sola contraseña, con botón para verla (ya no hay que repetirla).
+            CampoRegistro(
+                "Contraseña", estado.contrasena, viewModel::onContrasenaChange, estado.errorContrasena,
+                tipoTeclado = KeyboardType.Password, esContrasena = !verContrasena,
+                trailing = {
+                    TextButton(onClick = { verContrasena = !verContrasena }) {
+                        Text(if (verContrasena) "Ocultar" else "Mostrar", color = AzulOscuro)
+                    }
                 }
-                BotonTipoUsuario(TIPO_PRODUCTOR, estado.tipoUsuario == TIPO_PRODUCTOR) {
-                    viewModel.onTipoUsuarioChange(TIPO_PRODUCTOR)
+            )
+
+            //Suscripción: una sola casilla en vez del bloque Sí/No.
+            Row(
+                modifier = Modifier.fillMaxWidth().clickable { viewModel.onSuscritoChange(estado.suscritoNovedades != true) },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Checkbox(
+                    checked = estado.suscritoNovedades == true,
+                    onCheckedChange = { viewModel.onSuscritoChange(it) }
+                )
+                Text("Quiero recibir novedades", style = MaterialTheme.typography.bodyMedium)
+            }
+
+            //Mientras se guarda se muestra una ruedita; así no se puede tocar el botón dos veces.
+            if (estado.guardando) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+            } else {
+                Button(
+                    onClick = { viewModel.onRegistrarClick() },
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("Crear cuenta", style = MaterialTheme.typography.labelLarge)
+                }
+            }
+
+            //Correo o RUT repetido (viene del repositorio)
+            estado.errorGeneral?.let {
+                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            }
+
+            Row(
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "¿Ya tienes cuenta?",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                TextButton(onClick = onVolver) {
+                    Text("Inicia sesión", color = AzulOscuro, style = MaterialTheme.typography.labelLarge)
                 }
             }
         }
-        estado.errorTipoUsuario?.let { Text(it, color = Color.Red, fontSize = 12.sp) }
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        //Mientras se guarda se muestra una ruedita; así no se puede tocar Registrarse dos veces.
-        if (estado.guardando) {
-            CircularProgressIndicator(color = AzulTechFlex)
-        } else {
-            Button(
-                onClick = { viewModel.onRegistrarClick() },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = AzulTechFlex)
-            ) {
-                Text("Registrarse", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            }
-        }
-
-        //Correo o RUT repetido (viene del repositorio)
-        estado.errorGeneral?.let {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(it, color = Color.Red)
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(text = "© 2026 TecMundo. \nTodos los derechos reservados.", color = Color.DarkGray)
     }
 }
 
-//Campo de texto reutilizable, para no repetir el mismo OutlinedTextField seis veces.
+//Campo de texto reutilizable, para no repetir el mismo OutlinedTextField cinco veces.
 @Composable
 private fun CampoRegistro(
     etiqueta: String,
@@ -139,55 +182,23 @@ private fun CampoRegistro(
     onValorChange: (String) -> Unit,
     error: String?,
     tipoTeclado: KeyboardType = KeyboardType.Text,
-    esContrasena: Boolean = false
+    esContrasena: Boolean = false,
+    placeholder: String? = null,
+    trailing: (@Composable () -> Unit)? = null
 ) {
     OutlinedTextField(
         value = valor,
         onValueChange = onValorChange,
         label = { Text(etiqueta) },
+        placeholder = placeholder?.let { { Text(it) } },
+        trailingIcon = trailing,
         singleLine = true,
         isError = error != null,     //pinta el borde rojo si hay error
         //El texto de error se muestra debajo solo si existe; si no, no ocupa espacio.
         supportingText = if (error != null) { { Text(error) } } else null,
         keyboardOptions = KeyboardOptions(keyboardType = tipoTeclado),   //teclado de números, correo, etc.
         visualTransformation = if (esContrasena) PasswordVisualTransformation() else VisualTransformation.None,
-        modifier = Modifier.fillMaxWidth(),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = AzulTechFlex,
-            focusedLabelColor = AzulTechFlex,
-            cursorColor = AzulTechFlex
-        )
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth()
     )
-}
-
-//Opción Sí/No. selectable hace que se pueda tocar todo (el círculo y el texto).
-@Composable
-private fun OpcionRadio(texto: String, seleccionado: Boolean, onClick: () -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.selectable(selected = seleccionado, onClick = onClick, role = Role.RadioButton)
-    ) {
-        RadioButton(
-            selected = seleccionado,
-            onClick = null,   //el click lo maneja la fila completa
-            colors = RadioButtonDefaults.colors(selectedColor = AzulTechFlex)
-        )
-        Text(texto)
-    }
-}
-
-//Botón de tipo de usuario: relleno si está elegido, solo con borde si no.
-@Composable
-private fun BotonTipoUsuario(texto: String, seleccionado: Boolean, onClick: () -> Unit) {
-    if (seleccionado) {
-        Button(
-            onClick = onClick,
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = AzulTechFlex)
-        ) { Text(texto) }
-    } else {
-        OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-            Text(texto, color = AzulTechFlex)
-        }
-    }
 }

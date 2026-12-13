@@ -1,10 +1,8 @@
 package com.duoc.agroapp.repository
 import com.duoc.agroapp.data.local.UserDao
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import com.duoc.agroapp.ui.navigation.NavegacionItem
 
@@ -13,12 +11,8 @@ class NavegacionRepository (private val userDao: UserDao) {
     fun obtenerMenu(tipoUsuario: String): List<NavegacionItem> {
         //Array de opciones para cada user + perfil global abajo.
         val items = when (tipoUsuario) {
+            //Crear solicitud se hace desde el botón + de Mis Solicitudes.
             "Productor" -> listOf(
-                NavegacionItem(
-                    titulo = "Nueva Solicitud",
-                    ruta = "crear_solicitud",
-                    icono = Icons.Default.AddCircle
-                ),
                 NavegacionItem(
                     titulo = "Mis Solicitudes",
                     ruta = "mis_solicitudes",
@@ -44,11 +38,7 @@ class NavegacionRepository (private val userDao: UserDao) {
 
             else -> emptyList()
         }
-        //devuelve los items por tipo de user, y le suma al retorno el perfil para ambos tipos.
-        return items + NavegacionItem(
-            titulo = "Mi Perfil",
-            ruta = "perfil",
-            icono = Icons.Default.Person
-        )
+        //El perfil se abre desde el avatar de la barra superior, ya no es una pestaña.
+        return items
     }
 }

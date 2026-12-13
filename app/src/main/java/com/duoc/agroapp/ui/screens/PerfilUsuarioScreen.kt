@@ -1,5 +1,24 @@
 package com.duoc.agroapp.ui.screens
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Surface
+import androidx.compose.ui.draw.clip
+import com.duoc.agroapp.ui.components.SeccionFormulario
+import com.duoc.agroapp.ui.components.TopBarConVolver
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.BorderStroke
 import android.widget.Toast
 import androidx.annotation.Nullable
 import androidx.compose.foundation.Image
@@ -56,151 +75,91 @@ fun PerfilUsuarioScreen(viewmodel: PerfilViewModel, onCerrarSesion: () -> Unit, 
     }
 
     //Si existe, dibuja el resto.
-
     usuarioBaseDatos?.let { usuarioReal ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.Top,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+        Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
+            TopBarConVolver(titulo = "Mi perfil", onVolver = onVolver)
 
-            //Este row es para el logo y la flecha para volver atras.
-            Row(
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.Start)
-                    .padding(top = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Start // Empuja a la izquierda
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Flecha volver (sin funcion)
-                IconButton(
-                    onClick = onVolver,
-                    modifier = Modifier.padding(end = 8.dp) // Separa la flecha del logo
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Volver atrás",
-                        tint = Color.Black
+                Image(
+                    painter = painterResource(id = R.drawable.placeholder_user),
+                    contentDescription = "Foto Perfil",
+                    modifier = Modifier.size(96.dp).clip(CircleShape),
+                    contentScale = ContentScale.Crop
+                )
+
+                //Lo que se puede editar, junto.
+                SeccionFormulario("Mis datos") {
+                    OutlinedTextField(
+                        value = nombreInput,
+                        onValueChange = { nombreInput = it },   //Actualiza la variable remember al escribir
+                        label = { Text("Nombre") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = contrasenaInput,
+                        onValueChange = { contrasenaInput = it },
+                        label = { Text("Contraseña") },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),   //Censura la contraseña
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
 
-                Spacer(modifier = Modifier.height(150.dp))
-
-                // El Logo de tu app al lado de la flecha
-                Image(
-                    painter = painterResource(id = R.drawable.logo_tecmundo_connect),
-                    contentDescription = "Logo Tecmundo",
-                    modifier = Modifier
-                        .height(40.dp) // Un tamaño más sutil para la esquina
-                        .wrapContentWidth(),
-                    contentScale = ContentScale.Fit
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Image(
-                painter = painterResource(id = R.drawable.placeholder_user),
-                contentDescription = "Foto Perfil",
-                modifier = Modifier
-                    .size(200.dp)
-                    .padding(bottom = 8.dp),
-                contentScale = ContentScale.Fit
-            )
-
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                horizontalAlignment = Alignment.Start
-            ) {
-                Text(
-                    text = "Nombre (Editable)",
-                    fontSize = 12.sp,
-                    color = Color.Gray,
-                    fontWeight = FontWeight.Bold
-                )
-                OutlinedTextField(
-                    value = nombreInput,
-                    onValueChange = { nombreInput = it }, // Actualiza la variable remember al escribir
-                    shape = RoundedCornerShape(20.dp),
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
-                )
-
-                Text(
-                    text = "Contraseña (Editable)",
-                    fontSize = 12.sp,
-                    color = Color.Gray,
-                    fontWeight = FontWeight.Bold
-                )
-                OutlinedTextField(
-                    value = contrasenaInput,
-                    onValueChange = { contrasenaInput = it },
-                    visualTransformation = PasswordVisualTransformation(), // Censura la contraseña vieja. (Actualmente sin confirmacion.)
-                    shape = RoundedCornerShape(20.dp),
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
-                )
-
-                Text(
-                    text = "Correo electrónico",
-                    fontSize = 12.sp,
-                    color = Color.Gray,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = usuarioReal.email, //Pasa el correo real desde el usuario en room
-                    fontSize = 18.sp,
-                    modifier = Modifier.padding(bottom = 16.dp)
-                )
-
-                Text(
-                    text = "Tipo de Usuario",
-                    fontSize = 12.sp,
-                    color = Color.Gray,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = usuarioReal.tipoUsuario.ifEmpty { "No especificado" },
-                    fontSize = 18.sp,
-                    modifier = Modifier.padding(bottom = 16.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(40.dp))
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .width(300.dp)
-                    .padding(top = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp) //los ordena horizontalmente.
-            ) {
-                Button(
-                    onClick = {
-                        val usuarioModificado = usuarioReal.copy( //Envía los cambios a la DB.
-                            nombre = nombreInput,
-                            contrasena = contrasenaInput
-                        )
-                        viewmodel.editarDatosUsuario(usuarioModificado)
-                        Toast.makeText(context, "Cambios guardados con éxito.", Toast.LENGTH_SHORT).show()
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Blue),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp)
-                ) {
-                    Text("Guardar Cambios", color = Color.White)
+                //Lo que no se puede editar, como texto simple.
+                SeccionFormulario("Cuenta") {
+                    Column {
+                        Text("Correo electrónico", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(usuarioReal.email, style = MaterialTheme.typography.bodyLarge)   //Pasa el correo real desde el usuario en room
+                    }
+                    Column {
+                        Text("Tipo de usuario", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(usuarioReal.tipoUsuario.ifEmpty { "No especificado" }, style = MaterialTheme.typography.bodyLarge)
+                    }
                 }
+            }
 
-                Button(
-                    onClick = onCerrarSesion,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
+            //Botones fijos abajo, uno sobre otro.
+            Surface(shadowElevation = 8.dp, color = MaterialTheme.colorScheme.surface) {
+                Column(
                     modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp)
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("Cerrar Sesión")
+                    Button(
+                        onClick = {
+                            val usuarioModificado = usuarioReal.copy(   //Envía los cambios a la DB.
+                                nombre = nombreInput,
+                                contrasena = contrasenaInput
+                            )
+                            viewmodel.editarDatosUsuario(usuarioModificado)
+                            Toast.makeText(context, "Cambios guardados con éxito.", Toast.LENGTH_SHORT).show()
+                        },
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Guardar cambios", style = MaterialTheme.typography.labelLarge)
+                    }
+                    OutlinedButton(
+                        onClick = onCerrarSesion,
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Cerrar sesión", style = MaterialTheme.typography.labelLarge)
+                    }
                 }
             }
         }

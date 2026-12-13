@@ -1,7 +1,11 @@
 package com.duoc.agroapp.ui.screens
 
+import androidx.compose.material3.MaterialTheme
+import com.duoc.agroapp.ui.theme.AzulTechFlex
+import com.duoc.agroapp.ui.theme.AzulOscuro
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -16,7 +20,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import com.duoc.agroapp.R
 import androidx.compose.runtime.*
-val AzulTechFlex = Color(0xFF3668FF)
 @Composable
 fun LoginScreen(viewModel: LoginViewModel, onLoginSuccess: () -> Unit, onNavigateToRegister: () -> Unit  ) {
     // con el valor de estado se va actualizando por cada input.
@@ -56,7 +59,7 @@ fun LoginScreen(viewModel: LoginViewModel, onLoginSuccess: () -> Unit, onNavigat
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text(text = "BIENVENID@!", style = MaterialTheme.typography.headlineLarge)
+        Text(text = "Bienvenid@", style = MaterialTheme.typography.headlineMedium)
         Spacer(modifier = Modifier.height(5.dp))
 
         // Campo de texto para Correo
@@ -65,9 +68,10 @@ fun LoginScreen(viewModel: LoginViewModel, onLoginSuccess: () -> Unit, onNavigat
             // Cada vez que el usuario escribe, VM actualiza el texto.
             onValueChange = { viewModel.onEmailChange(it) },
             label = { Text("Correo Electrónico") },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp)
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         // Campo de texto para Contraseña
         OutlinedTextField(
@@ -76,6 +80,7 @@ fun LoginScreen(viewModel: LoginViewModel, onLoginSuccess: () -> Unit, onNavigat
             label = { Text("Contraseña") },
             visualTransformation = PasswordVisualTransformation(), //Coloca puntos visibles en lugar de texto.
             modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = AzulTechFlex,
                 focusedLabelColor = AzulTechFlex,
@@ -117,7 +122,8 @@ fun LoginScreen(viewModel: LoginViewModel, onLoginSuccess: () -> Unit, onNavigat
             // Si no está cargando, muestra el botón normal
             Button(
                 onClick = { viewModel.iniciarSesionVal() },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = AzulTechFlex
                 )
@@ -129,10 +135,9 @@ fun LoginScreen(viewModel: LoginViewModel, onLoginSuccess: () -> Unit, onNavigat
         // Si hay un resultado de login (éxito o error), lo muestra abajo
         estado.loginResultado?.let { resultado ->
             Spacer(modifier = Modifier.height(16.dp))
-            if (resultado.exito) {
-                Text("Login correcto.", color = Color.Green)
-            } else {
-                Text(resultado.errorMsg ?: "Error", color = Color.Red)
+            //Solo se muestran errores: en éxito la app navega sola.
+            if (!resultado.exito) {
+                Text(resultado.errorMsg ?: "Error", color = MaterialTheme.colorScheme.error)
             }
         }
         Spacer(modifier = Modifier.height(8.dp))
@@ -140,7 +145,8 @@ fun LoginScreen(viewModel: LoginViewModel, onLoginSuccess: () -> Unit, onNavigat
         //Recuperar Contraseña
         Text(
             text = "¿Olvidaste tu contraseña?",
-            color = AzulTechFlex,
+            color = AzulOscuro,
+            style = MaterialTheme.typography.labelLarge,
             modifier = Modifier
                 //Activa el modal
                 .clickable { ModalRecuperar = true }
@@ -152,6 +158,8 @@ fun LoginScreen(viewModel: LoginViewModel, onLoginSuccess: () -> Unit, onNavigat
         //Registro
         Text(
             text = "¿No tienes cuenta? Regístrate",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier
                 .clickable { onNavigateToRegister() }
                 .padding(8.dp)
@@ -161,7 +169,7 @@ fun LoginScreen(viewModel: LoginViewModel, onLoginSuccess: () -> Unit, onNavigat
 
         Text(
             text = "© 2026 TecMundo. \nTodos los derechos reservados.",
-            color = Color.DarkGray,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .padding(20.dp)
         )

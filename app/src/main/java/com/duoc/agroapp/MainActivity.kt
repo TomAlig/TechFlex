@@ -106,7 +106,7 @@ class MainActivity : ComponentActivity() {
                         )
                         val mostrarMenu =
                             rutaActual !in rutasSinBarra &&
-                                    menuItems.isNotEmpty()
+                                    menuItems.size > 1 //con una sola opción la barra inferior sobra
                         if (mostrarMenu) {
                             NavigationBar {
                                 menuItems.forEach { item ->
@@ -178,7 +178,8 @@ class MainActivity : ComponentActivity() {
                             MisSolicitudesScreen(
                                 viewModel = misSolicitudesViewModel,
                                 onNuevaSolicitud = { navController.navigate("crear_solicitud") },
-                                onVerOfertas = { id -> navController.navigate("ofertas/$id") }
+                                onVerOfertas = { id -> navController.navigate("ofertas/$id") },
+                                onPerfilClick = { navController.navigate("perfil") }
                             )
                         }
 
@@ -207,7 +208,8 @@ class MainActivity : ComponentActivity() {
                         composable("solicitudes_cerca") {
                             SolicitudesCercaScreen(
                                 viewModel = solicitudesCercaViewModel,
-                                onVerDetalle = { id -> navController.navigate("detalle/$id") }
+                                onVerDetalle = { id -> navController.navigate("detalle/$id") },
+                                onPerfilClick = { navController.navigate("perfil") }
                             )
                         }
 
@@ -222,12 +224,16 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable("admin") {
-                            AdminScreen(viewModel = adminViewModel)
+                            AdminScreen(
+                                viewModel = adminViewModel,
+                                onPerfilClick = { navController.navigate("perfil") }
+                            )
                         }
 
                         composable("registro") {
                             RegistroScreen(
                                 viewModel = registroViewModel,
+                                onVolver = { navController.popBackStack() },
                                 onRegistroExitoso = {
                                     //Después de registrarse va al login, y el registro sale del historial
                                     //para que el botón "atrás" no vuelva al formulario.
@@ -244,7 +250,10 @@ class MainActivity : ComponentActivity() {
                                 onCerrarSesion = {
                                     viewModel.cerrarSesion {
                                         navController.navigate("login") {
-                                            popUpTo("perfil") { inclusive = true }
+                                            popUpTo(0) {
+                                                inclusive = true
+                                            }
+                                            launchSingleTop = true
                                         }
                                     }
                                 },

@@ -58,7 +58,8 @@ class RegistroViewModel(
         val errorNombre = RegistroValidator.validarNombre(estadoUI.nombre)
         val errorCorreo = RegistroValidator.validarCorreo(estadoUI.correo)
         val errorContrasena = RegistroValidator.validarContrasena(estadoUI.contrasena)
-        val errorRepetir = RegistroValidator.validarRepetirContrasena(estadoUI.contrasena, estadoUI.repetirContrasena)
+        //Ya no se pide repetir la contraseña (la pantalla tiene botón "Mostrar").
+        val errorRepetir: String? = null
         val errorTelefono = RegistroValidator.validarTelefono(estadoUI.telefono)
         val errorTipo = RegistroValidator.validarTipoUsuario(estadoUI.tipoUsuario)
 

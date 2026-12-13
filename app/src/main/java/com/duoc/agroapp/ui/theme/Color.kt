@@ -2,10 +2,18 @@ package com.duoc.agroapp.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+// Paleta de marca TechFlex
+val AzulTechFlex = Color(0xFF3668FF)
+val AzulOscuro = Color(0xFF1F4BD8)      // texto/links sobre fondo claro (contraste AA)
+val AzulClaro = Color(0xFFE6EDFF)       // contenedores y chips seleccionados
+val FondoApp = Color(0xFFF5F7FB)
+val TextoPrincipal = Color(0xFF111827)
+val TextoSecundario = Color(0xFF4B5563)
+val BordeCampo = Color(0xFF9CA3AF)
+val ErrorTechFlex = Color(0xFFB3261E)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+// Estados de solicitud
+val PendienteFondo = Color(0xFFFFF3CD)
+val PendienteTexto = Color(0xFF6B5200)
+val FinalizadaFondo = Color(0xFFD9F2E0)
+val FinalizadaTexto = Color(0xFF14532D)
